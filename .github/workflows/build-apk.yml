@@ -1,3 +1,4 @@
+
 name: Build Pitbike Stunt Pro APK
 
 on:
@@ -6,37 +7,33 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
-        run: |
-          unzip -q PitbikeStuntPro_Android_Project.zip
-          cd PitbikeStuntPro_Android
-          gradle --version || true
+        run: unzip -q PitbikeStuntPro_Android_Project.zip
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          unzip -q PitbikeStuntPro_Android_Project.zip
-          cd PitbikeStuntPro_Android
-          gradle --no-daemon assembleDebug
+        working-directory: PitbikeStuntPro_Android
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Pitbike-Stunt-Pro
           path: PitbikeStuntPro_Android/app/build/outputs/apk/debug/app-debug.apk
+          
